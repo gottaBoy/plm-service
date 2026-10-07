@@ -65,7 +65,7 @@ class TestCasePOIDEDataExportRuntimeEx extends POIDEDataExportRuntime  {
             }
 
             // 填充数据行
-            List<IEntityDTO> data = ((Page) objData).getContent();
+            List<IEntityDTO> data = (List<IEntityDTO>) ((Page) objData).getContent();
             for (int i = 0; i < data.size(); ++i) {
                 IEntityDTO testCase = (IEntityDTO) data.get(i);
                 List<IEntityDTO> steps = (List<IEntityDTO>) testCase.get("steps");

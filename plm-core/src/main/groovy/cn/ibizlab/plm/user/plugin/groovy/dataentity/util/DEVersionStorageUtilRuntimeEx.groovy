@@ -71,7 +71,7 @@ public class DEVersionStorageUtilRuntimeEx extends DEVersionStorageUtilRuntime {
                             joinPSDESearchContextDTO.setSearchConds(joinPSDESearchCondList);
                             joinPSDESearchContextDTO.all().count(false).in(joinPSDERuntime.getKeyPSDEField().getLowerCaseName(), entityDTOMap.keySet());
                             List<IEntityDTO> joinDEList = joinPSDERuntime.selectDataSet(joinPSDERuntime.getDefaultPSDEDataSet(), joinPSDESearchContextDTO);
-                            List joinfilterList = new ArrayList();
+                            List<IEntityDTO> joinfilterList = new ArrayList<>();
                             for (IEntityDTO iEntityDTO : joinDEList) {
                                 Object key = joinPSDERuntime.getKeyFieldValue(iEntityDTO);
                                 if (entityDTOMap.containsKey(key)) {

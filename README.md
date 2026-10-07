@@ -131,7 +131,8 @@ git clone https://github.com/ibizlab/plm-code.git
 
 ### 调试启动
 
-PLM 后端使用 Groovy 2.5，构建应使用 JDK 11。宿主机没有 Maven 时，直接使用仓库脚本：
+PLM 后端当前显式固定 Groovy `3.0.20`，构建仍使用 JDK 11。
+宿主机没有 Maven 时，直接使用仓库脚本：
 
 ```sh
 cd plm/backend
@@ -139,6 +140,14 @@ cd plm/backend
 ```
 
 脚本会在 `maven:3.9-eclipse-temurin-11` 容器中构建源码，并生成 `aibiz/plmservice:local`。
+构建产物保持 Java 8 字节码目标，运行镜像默认使用 Temurin 11。
+
+历史失败原因是 Spring Boot `2.4.0` 依赖管理把 Groovy 解析为 `2.5.13`，
+而 iBiz 插件父版本 `8.1.0.584.1` 需要 Groovy `3.0.20`；混用后在 Java 17 下
+触发 `Unsupported class file major version 61`。当前 POM 已显式固定
+Groovy `3.0.20`，Java 17 候选镜像已完成配置化启动和认证 API CRUD 回归。
+默认运行镜像仍保持 Temurin 11；Java 17 只有在业务流回归、单测证据、
+iBiz 自有依赖递归闭环和 D01 门禁全部通过后才可设为默认。
 
 只构建 jar：
 
