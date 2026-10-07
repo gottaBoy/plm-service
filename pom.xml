@@ -33,6 +33,11 @@
         <!-- Spring Boot 2.4.0 defaults Groovy to 2.5.13; iBiz 8.1.0.584.1 uses 3.0.20. -->
         <groovy.version>3.0.20</groovy.version>
         <log4j2.version>2.17.1</log4j2.version>
+        <maven-jar-plugin.version>3.4.2</maven-jar-plugin.version>
+        <maven-surefire-plugin.version>3.2.1</maven-surefire-plugin.version>
+        <plexus-compiler-eclipse.version>2.8.8</plexus-compiler-eclipse.version>
+        <!-- Maven 3.9 and maven-jar-plugin 3.4.2 use this for reproducible archives. -->
+        <project.build.outputTimestamp>2026-10-01T00:00:00Z</project.build.outputTimestamp>
     </properties>
 
     <dependencies>
@@ -282,9 +287,31 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
+                <dependencies>
+                    <dependency>
+                        <groupId>org.codehaus.plexus</groupId>
+                        <artifactId>plexus-compiler-eclipse</artifactId>
+                        <version>${plexus-compiler-eclipse.version}</version>
+                    </dependency>
+                </dependencies>
                 <configuration>
+                    <compilerId>eclipse</compilerId>
                     <source>1.8</source>
                     <target>1.8</target>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <configuration>
+                    <archive>
+                        <manifest>
+                            <addDefaultEntries>false</addDefaultEntries>
+                            <addDefaultSpecificationEntries>false</addDefaultSpecificationEntries>
+                            <addDefaultImplementationEntries>false</addDefaultImplementationEntries>
+                        </manifest>
+                        <addMavenDescriptor>false</addMavenDescriptor>
+                    </archive>
                 </configuration>
             </plugin>
             <plugin>

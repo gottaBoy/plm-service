@@ -35,11 +35,6 @@
         </dependency>
     </dependencies>
 
-     <properties>
-        <maven-jar-plugin.version>2.6</maven-jar-plugin.version>
-
-    </properties>
-
     <profiles>
         <profile>
             <id>runtime</id>
