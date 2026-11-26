@@ -121,6 +121,8 @@ ibiz:
         url: ${spring.datasource.dynamic.datasource.master.url}
         driver-class-name: ${spring.datasource.dynamic.datasource.master.driver-class-name}
     systemsettings:
+      param:
+        plm_wiki: ${plm.wiki:http://127.0.0.1:30250}
       cloudclientutil:
         serviceurl: ${cloud.serviceurl:lb://ebsx-oldapi}
         accesstokenurl: ${cloud.accesstokenurl:lb://ibizcloud-uaa/v7/login}
