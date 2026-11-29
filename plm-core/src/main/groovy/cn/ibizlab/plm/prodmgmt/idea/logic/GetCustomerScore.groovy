@@ -97,48 +97,7 @@ class GetCustomerScore extends DELogicRuntime {
      * @throws Throwable
      */
     private void executeRAWSFCODE1(IDELogicSession iDELogicSession, IPSDELogicNode iPSDELogicNode) throws Throwable {
-        // 执行Groovy脚本代码
-        def objRet = { sys,logic ->
-            def list = logic.param("relation_page").getReal().content
-			def result = logic.param("result").getReal()
-			def score = 0
-			list.each{ item -> 
-			    sys.info('level', item.get("level"))
-			    switch(item.get("level")) {
-			        case '10':
-			            score += 3
-			            break
-			        case '20':
-			            score += 2
-			            break
-			        case '30':
-			            score += 1
-			            break
-			        case '40':
-			            score += 0
-			            break
-			        case '50':
-			            score += 1
-			            break
-			        default:
-			            score += 0;
-			    }
-			}
-			
-			result.set("customer_score", score + "分") 
-			if (list.size() != 0) {
-			    result.set("customer_score_precent", score / (list.size() * 3))
-			} else {
-			    result.set("customer_score_precent", 0)
-			}
-        }.call(iDELogicSession.getDELogicRuntime().getSystemRuntime(), iDELogicSession.getDELogicRuntime())
-        //设置返回值
-        iDELogicSession.setLastReturn(objRet);
-        if(iPSDELogicNode.getRetPSDELogicParam() != null) {
-            def retDELogicParamRuntime = this.getDELogicParamRuntime(iPSDELogicNode.getRetPSDELogicParam().getCodeName(), false);
-            retDELogicParamRuntime.bind(iDELogicSession, objRet);
-        }
-        //super.onExecutePSDELogicNode(iDELogicSession, iPSDELogicNode, true)
+        super.onExecutePSDELogicNode(iDELogicSession, iPSDELogicNode, true)
     }
 }
 
