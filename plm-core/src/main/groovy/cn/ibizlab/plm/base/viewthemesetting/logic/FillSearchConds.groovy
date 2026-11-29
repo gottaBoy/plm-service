@@ -69,21 +69,7 @@ class FillSearchConds extends DELogicRuntime {
      * @throws Throwable
      */
     private void executeRAWSFCODE1(IDELogicSession iDELogicSession, IPSDELogicNode iPSDELogicNode) throws Throwable {
-        // 执行Groovy脚本代码
-        def objRet = { sys,logic ->
-            def _default = logic.param('Default').getReal()
-			def deRuntime = logic.param('Default').getDataEntityRuntime();
-			def strThemeModel = _default.get("theme_model")
-			def themeModel = deRuntime.deserializeEntity(strThemeModel);
-			_default.set("search_conds",themeModel.get("searchconds"))
-        }.call(iDELogicSession.getDELogicRuntime().getSystemRuntime(), iDELogicSession.getDELogicRuntime())
-        //设置返回值
-        iDELogicSession.setLastReturn(objRet);
-        if(iPSDELogicNode.getRetPSDELogicParam() != null) {
-            def retDELogicParamRuntime = this.getDELogicParamRuntime(iPSDELogicNode.getRetPSDELogicParam().getCodeName(), false);
-            retDELogicParamRuntime.bind(iDELogicSession, objRet);
-        }
-        //super.onExecutePSDELogicNode(iDELogicSession, iPSDELogicNode, true)
+        super.onExecutePSDELogicNode(iDELogicSession, iPSDELogicNode, true)
     }
 }
 
