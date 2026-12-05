@@ -8,6 +8,9 @@ import cn.ibizlab.plm.wiki.articlepage.dto.*
 import net.ibizsys.central.util.annotation.DEDataSet
 import net.ibizsys.central.util.annotation.DEAction
 import cn.ibizlab.central.plugin.groovy.dataentity.*
+import net.ibizsys.central.util.IEntityDTO
+import net.ibizsys.model.dataentity.action.IPSDEAction
+import net.ibizsys.model.dataentity.action.IPSDELogicAction
 
 /**
  * 实体[PAGE]运行时对象
@@ -15,6 +18,63 @@ import cn.ibizlab.central.plugin.groovy.dataentity.*
  *
  */
 class ArticlePage extends GroovyDynaDataEntityRuntime<ArticlePage,ArticlePageDTO,ArticlePageFilterDTO> {
+
+    private static final class PublicationFrame {
+        final IEntityDTO source
+        final Object key
+        final Object title
+        final Object body
+        final String format
+
+        PublicationFrame(IEntityDTO source) {
+            this.source = source
+            this.key = source.get('id') == 'undefined' ? null : source.get('id')
+            this.title = source.get('name')
+            this.body = source.get('content')
+            Object format = source.get('format_type')
+            this.format = ['MD', 'HTML', 'EXCEL'].contains(format) ? (String) format : null
+        }
+    }
+
+    private final ThreadLocal<PublicationFrame> publicationScope = new ThreadLocal<>()
+
+    @Override
+    protected Object onExecuteAction(String name, IPSDEAction action, Object[] args, Object actionData) throws Throwable {
+        boolean publishing = name?.equalsIgnoreCase('publish_page') && action instanceof IPSDELogicAction
+                && action.is(getPSDEAction('publish_page')) && action.getActionType() == 'DELOGIC'
+                && action.getPSDELogic()?.getCodeName() == 'publish_page'
+                && args != null && args.length > 0 && args[0] instanceof IEntityDTO
+        PublicationFrame previous = publicationScope.get()
+        if (publishing) publicationScope.set(new PublicationFrame((IEntityDTO) args[0]))
+        try {
+            if (['create', 'save', 'update'].contains(name?.toLowerCase(Locale.ROOT))
+                    && args != null && args.length > 0) {
+                List inputs = args[0] instanceof List ? (List) args[0] : [args[0]]
+                for (Object input : inputs) {
+                    if (!(input instanceof IEntityDTO)) continue
+                    IEntityDTO dto = (IEntityDTO) input
+                    PublicationFrame frame = publicationScope.get()
+                    boolean matches = frame != null && frame.source.is(dto)
+                            && (frame.key == null ? ['create', 'save'].contains(name.toLowerCase(Locale.ROOT))
+                                : frame.key == dto.get('id'))
+                            && frame.title == dto.get('publish_name') && frame.body == dto.get('publish_content')
+                            && frame.format == dto.get('format_type')
+                    dto.reset('publish_format_type')
+                    if (matches) dto.set('publish_format_type', frame.format)
+                    else if (dto.contains('publish_name') || dto.contains('publish_content')) {
+                        // Recover/copy or generic published-field writes lack a format publication proof.
+                        dto.set('publish_format_type', null)
+                    }
+                }
+            }
+            return super.onExecuteAction(name, action, args, actionData)
+        } finally {
+            if (publishing) {
+                if (previous == null) publicationScope.remove()
+                else publicationScope.set(previous)
+            }
+        }
+    }
 
     public static final String ACTION_AI_CREATE_PAGE = "ai_create_page"
     public static final String ACTION_CHECK_ACCESS_PASSWORD = "check_access_password"

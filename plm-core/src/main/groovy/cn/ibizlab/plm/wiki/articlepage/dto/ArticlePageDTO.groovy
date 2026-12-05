@@ -176,6 +176,13 @@ class ArticlePageDTO extends GroovyDTO<ArticlePageDTO> {
      */
     @JsonProperty("shared_by")
     String sharedBy
+
+    /**
+     * 本次共享链接动作生成的临时链接。
+     * 该值不落库，仅用于动作返回和共享设置表单回填。
+     */
+    @JsonProperty("shared_page_url")
+    String sharedPageUrl
     /**
      * 「共享时间」
      */

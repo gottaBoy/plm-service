@@ -95,33 +95,7 @@ class AccessPassword extends DELogicRuntime {
      * @throws Throwable
      */
     private void executeRAWSFCODE1(IDELogicSession iDELogicSession, IPSDELogicNode iPSDELogicNode) throws Throwable {
-        // 执行Groovy脚本代码
-        def objRet = { sys,logic ->
-            def _default = logic.param('default').getReal()
-			def check_page = logic.param('check_page').getReal()
-			def expiration_date = check_page.get('expiration_date')
-			_default.set('effective', 1)
-			_default.set('check_access_password', 0)
-			if(expiration_date != null){
-			    java.time.LocalDateTime expirationDateTime = expiration_date.toLocalDateTime();
-			    // 获取当前时间的 java.time.LocalDateTime 对象
-			    def currentDateTime = java.time.LocalDateTime.now()
-			    // 将 LocalDateTime 转换为 LocalDate
-			    def currentDate = currentDateTime.toLocalDate()
-			    def expirationDate = expirationDateTime.toLocalDate()
-			    if (expirationDate.isBefore(currentDate)) {
-			        // 超过有效期
-			        _default.set('effective', 0)
-			    }
-			}
-        }.call(iDELogicSession.getDELogicRuntime().getSystemRuntime(), iDELogicSession.getDELogicRuntime())
-        //设置返回值
-        iDELogicSession.setLastReturn(objRet);
-        if(iPSDELogicNode.getRetPSDELogicParam() != null) {
-            def retDELogicParamRuntime = this.getDELogicParamRuntime(iPSDELogicNode.getRetPSDELogicParam().getCodeName(), false);
-            retDELogicParamRuntime.bind(iDELogicSession, objRet);
-        }
-        //super.onExecutePSDELogicNode(iDELogicSession, iPSDELogicNode, true)
+        super.onExecutePSDELogicNode(iDELogicSession, iPSDELogicNode, true)
     }
 
     /**
